@@ -68,12 +68,19 @@ export function correctedCell(view, idx, W, dx, dy) {
              w: dx, h: dy };
 }
 
-// [i, j] in the pattern (may lie outside it; callers check).
-export function correctedHit(view, px, py, W, dx, dy) {
-    const row = rowAt(view, py, dy) + view.offset;
-    const shift = row % 2 === 1 ? dx / 2 : 0;
+// [i, j] in the pattern, or [undefined, undefined] outside a drawn bead.
+export function correctedHit(view, px, py, W, H, dx, dy) {
+    const none = [undefined, undefined];
+    const jv = rowAt(view, py, dy);
+    if (W <= 0 || !inWindow(view, jv)) return none;
+    const row = jv + view.offset;
+    const odd = row % 2 === 1;
+    const shift = odd ? dx / 2 : 0;
     const i = Math.floor((px - 0.5 + shift) / dx) - view.x;
+    // Check the row before converting to a linear index that can wrap.
+    if (i < 0 || (odd ? i > W : i >= W)) return none;
     const idx = rowStart(row, W) + i;
+    if (idx >= W * H) return none;   // partial last row
     return [idx % W, Math.trunc(idx / W)];
 }
 

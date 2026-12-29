@@ -72,7 +72,7 @@ describe("cells and hits are inverse", () => {
             for (let k = 0; k < W * H; k++) {
                 const r = correctedCell(view, k, W, dx, dy);
                 if (!r) continue;
-                expect(correctedHit(view, ...center(r), W, dx, dy), `#${n}`)
+                expect(correctedHit(view, ...center(r), W, H, dx, dy), `#${n}`)
                     .toEqual([k % W, Math.trunc(k / W)]);
             }
         }

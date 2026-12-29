@@ -170,12 +170,13 @@ export class ViewCorrected {
 
     // Geometry (draw position and hit test) is in bead/geometry.js.
     pixelToDataCoord(x, y) {
-        return correctedHit(this, x, y, this.data.width,
+        return correctedHit(this, x, y, this.data.width, this.data.height,
                             this.env.settings.dx, this.env.settings.dy);
     }
 
     pixelToViewCoord(x, y) {
         const [i, j] = this.pixelToDataCoord(x, y);
+        if (i === undefined || j === undefined) return [undefined, undefined];
         return [i, j - this.offset];
     }
 

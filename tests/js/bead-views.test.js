@@ -93,6 +93,27 @@ describe("draft view", () => {
 });
 
 describe("corrected view", () => {
+    it("does not wrap clicks beside a row onto the next or previous row", () => {
+        const { v } = drawView("ViewCorrected",
+            { W: 3, H: 4, x: 4, viewW: 4, viewH: 3, offset: 1 });
+        // The bottom row overhangs by half a bead. The next one doesn't.
+        const hit = (col, row) => v.pixelToDataCoord(
+            0.5 + (v.x + col) * DX, 0.5 + (v.height - row - 0.5) * DY);
+        expect(hit(-0.25, 0)).toEqual([0, 1]);
+        expect(hit(3.25, 0)).toEqual([0, 2]);
+        expect(hit(-0.25, 1)).toEqual([undefined, undefined]);
+        expect(hit(3.25, 1)).toEqual([undefined, undefined]);
+        expect(hit(3.75, 0)).toEqual([undefined, undefined]);
+    });
+
+    it("stops at the last bead of a partial corrected row", () => {
+        const { v } = drawView("ViewCorrected",
+            { W: 3, H: 2, x: 4, viewW: 4, viewH: 2, offset: 0 });
+        // The top row has only three of its four beads.
+        expect(v.pixelToDataCoord(60, 5)).toEqual([2, 1]);
+        expect(v.pixelToDataCoord(70, 5)).toEqual([undefined, undefined]);
+    });
+
     it("draws every bead of the visible rows", () => {
         for (const c of cases()) {
             const { beads } = drawView("ViewCorrected",
